@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<DbMigrador>();
+builder.Services.AddSingleton<FabricaConexion>();
 
 var app = builder.Build();
 

@@ -36,21 +36,57 @@ SELECT CONCAT(N'Inquilino ', i),
        CONCAT(N'6671', RIGHT(CONCAT(N'000000', i), 6))
 FROM n;
 
--- Contratos vigentes
-;WITH u AS (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) AS rn FROM Unidad),
-      q AS (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) AS rn FROM Inquilino)
+-- Contratos vigentes: 2 de cada 3 unidades, repartidos en los tres edificios
+;WITH u AS (
+    SELECT Id,
+           ROW_NUMBER() OVER (ORDER BY Id) AS rn
+    FROM Unidad
+),
+uv AS (
+    SELECT Id,
+           ROW_NUMBER() OVER (ORDER BY Id) AS rnv
+    FROM u
+    WHERE rn % 3 <> 0
+),
+q AS (
+    SELECT Id,
+           ROW_NUMBER() OVER (ORDER BY Id) AS rn
+    FROM Inquilino
+)
 INSERT INTO Contrato (UnidadId, InquilinoId, FechaInicio, FechaFin, Vigente)
-SELECT u.Id, q.Id, DATEADD(MONTH, -(q.rn % 12 + 1), CAST(@hoy AS DATE)), NULL, 1
-FROM u JOIN q ON q.rn = u.rn
-WHERE u.rn <= 20;
+SELECT uv.Id,
+       q.Id,
+       DATEADD(MONTH, -(q.rn % 12 + 1), CAST(@hoy AS DATE)),
+       NULL,
+       1
+FROM uv
+JOIN q ON q.rn = uv.rnv;
 
--- Contratos terminados
-;WITH u AS (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) AS rn FROM Unidad),
-      q AS (SELECT Id, ROW_NUMBER() OVER (ORDER BY Id) AS rn FROM Inquilino)
+-- Contratos terminados en la otra tercera parte de las unidades
+;WITH u AS (
+    SELECT Id,
+           ROW_NUMBER() OVER (ORDER BY Id) AS rn
+    FROM Unidad
+),
+ut AS (
+    SELECT Id,
+           ROW_NUMBER() OVER (ORDER BY Id) AS rnt
+    FROM u
+    WHERE rn % 3 = 0
+),
+q AS (
+    SELECT Id,
+           ROW_NUMBER() OVER (ORDER BY Id) AS rn
+    FROM Inquilino
+)
 INSERT INTO Contrato (UnidadId, InquilinoId, FechaInicio, FechaFin, Vigente)
-SELECT u.Id, q.Id, DATEADD(MONTH, -18, CAST(@hoy AS DATE)), DATEADD(MONTH, -6, CAST(@hoy AS DATE)), 0
-FROM u JOIN q ON q.rn = u.rn - 20
-WHERE u.rn BETWEEN 21 AND 30;
+SELECT ut.Id,
+       q.Id,
+       DATEADD(MONTH, -18, CAST(@hoy AS DATE)),
+       DATEADD(MONTH, -6, CAST(@hoy AS DATE)),
+       0
+FROM ut
+JOIN q ON q.rn = ut.rnt;
 
 -- 100 solicitudes de los últimos 6 meses
 ;WITH n AS (

@@ -92,7 +92,10 @@ public class DbMigrador
 
         var sCrearBase = @"
             IF DB_ID(@Nombre) IS NULL
-                EXEC(N'CREATE DATABASE ' + QUOTENAME(@Nombre))";
+            BEGIN
+                DECLARE @sSql NVARCHAR(300) = N'CREATE DATABASE ' + QUOTENAME(@Nombre);
+                EXEC(@sSql);
+            END";
 
         await using var cmdCrear = new SqlCommand(sCrearBase, cnMaster);
         cmdCrear.Parameters.AddWithValue("@Nombre", sNombreBase);
