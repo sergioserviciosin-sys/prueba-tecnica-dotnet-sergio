@@ -55,4 +55,25 @@ public class EdificiosController : ControllerBase
 
         return Ok(lstUnidades);
     }
+
+    [HttpGet("resumen")]
+    public async Task<IActionResult> ObtenerResumen()
+    {
+        await using var cnConexion = _fabrica.Crear();
+
+        var sConsulta = @"
+            SELECT EdificioId,
+                   Edificio,
+                   TotalUnidades,
+                   UnidadesOcupadas,
+                   TotalSolicitudes,
+                   SolicitudesActivas,
+                   CostoTotalVisitas
+            FROM VW_ResumenEdificio
+            ORDER BY Edificio";
+
+        var lstResumen = await cnConexion.QueryAsync<ResumenEdificioDto>(sConsulta);
+
+        return Ok(lstResumen);
+    }
 }
