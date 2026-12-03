@@ -19,6 +19,18 @@ services:
       retries: 12
       start_period: 30s
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ConnectionStrings__Default: "Server=db,1433;Database=Edificios;User Id=sa;Password=${DB_PASSWORD:-Dev_Passw0rd_2026};TrustServerCertificate=True"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
   dev:
     image: mcr.microsoft.com/dotnet/sdk:10.0
     working_dir: /workspace
@@ -28,7 +40,7 @@ services:
       DOTNET_NOLOGO: "1"
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
     ports:
-      - "${APP_PORT:-8080}:8080"
+      - "${DEV_PORT:-8081}:8080"
     volumes:
       - .:/workspace
       - nuget-cache:/root/.nuget/packages
