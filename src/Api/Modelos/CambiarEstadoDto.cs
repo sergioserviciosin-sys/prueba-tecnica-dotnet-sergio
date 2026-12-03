@@ -4,7 +4,7 @@ namespace Api.Modelos;
 
 public class CambiarEstadoDto
 {
-    [Required]
+    [Required(ErrorMessage = "El estado es obligatorio")]
     public string Estado { get; set; } = string.Empty;
 
     public int? TecnicoId { get; set; }

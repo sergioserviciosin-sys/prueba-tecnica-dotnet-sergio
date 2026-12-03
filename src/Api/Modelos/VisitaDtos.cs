@@ -6,10 +6,10 @@ public class CrearVisitaDto
 {
     public DateTime? FechaVisita { get; set; }
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "Las notas no pueden pasar de 500 caracteres")]
     public string? Notas { get; set; }
 
-    [Range(0, 1000000)]
+    [Range(0, 1000000, ErrorMessage = "El costo debe estar entre 0 y 1000000")]
     public decimal Costo { get; set; }
 }
 
